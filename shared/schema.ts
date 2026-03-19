@@ -1,83 +1,215 @@
-import { pgTable, text, serial, integer, boolean, date, timestamp } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User schema (keeping from the existing template)
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-});
+// ============== PERSONA TYPES ==============
+export type PersonaType = "experientialist" | "logistics" | "anxious" | "parent" | "luxury";
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
-
-// Habit schema
-export const habits = pgTable("habits", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  frequency: text("frequency").notNull().default("daily"),
-  reminderTime: text("reminder_time"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  userId: integer("user_id"), // Optional for future user integration
-  // JSON array of weekday numbers (0-6 for Sunday-Saturday)
-  activeDays: text("active_days").notNull().default("[1,2,3,4,5]"),
-  isArchived: boolean("is_archived").notNull().default(false),
-});
-
-export const insertHabitSchema = createInsertSchema(habits).pick({
-  name: true,
-  description: true,
-  frequency: true,
-  reminderTime: true,
-  activeDays: true,
-});
-
-export type InsertHabit = z.infer<typeof insertHabitSchema>;
-export type Habit = typeof habits.$inferSelect;
-
-// Habit completions schema
-export const habitCompletions = pgTable("habit_completions", {
-  id: serial("id").primaryKey(),
-  habitId: integer("habit_id").notNull(),
-  completionDate: date("completion_date").notNull(),
-  completed: boolean("completed").notNull().default(true),
-});
-
-export const insertHabitCompletionSchema = createInsertSchema(habitCompletions).pick({
-  habitId: true,
-  completionDate: true,
-  completed: true,
-});
-
-export type InsertHabitCompletion = z.infer<typeof insertHabitCompletionSchema>;
-export type HabitCompletion = typeof habitCompletions.$inferSelect;
-
-// Form validation schemas
-export const habitFormSchema = insertHabitSchema.extend({
-  name: z.string().min(1, "Habit name is required").max(100, "Habit name cannot exceed 100 characters"),
-  description: z.string().max(500, "Description cannot exceed 500 characters").optional().or(z.literal("")),
-  frequency: z.enum(["daily", "weekly", "monthly", "custom"]),
-  reminderTime: z.string().optional().or(z.literal("")),
-  activeDays: z.string().default("[1,2,3,4,5]").transform((val) => {
-    try {
-      return JSON.parse(val);
-    } catch {
-      return [1, 2, 3, 4, 5]; // Default to weekdays if parsing fails
-    }
-  }),
-});
-
-// Extended type for frontend use
-export interface HabitWithStats extends Habit {
-  streak: number;
-  completionRate: number;
-  isCompletedToday: boolean;
-  lastCompletedDate?: string;
+export interface Persona {
+  id: PersonaType;
+  name: string;
+  tagline: string;
+  icon: string;
+  color: string;
 }
+
+// ============== USER PROFILE ==============
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  persona: PersonaType;
+  interests: string[];
+  dietaryRestrictions: string[];
+  mobilityNeeds: string[];
+  language: string;
+  loyaltyTier: "bronze" | "silver" | "gold" | "platinum";
+  loyaltyPoints: number;
+  onboardingComplete: boolean;
+}
+
+// ============== FLIGHT ==============
+export type FlightStatus = "on-time" | "delayed" | "boarding" | "departed" | "arrived" | "cancelled";
+
+export interface Flight {
+  id: string;
+  flightNumber: string;
+  airline: string;
+  airlineLogo: string;
+  origin: { code: string; name: string; city: string };
+  destination: { code: string; name: string; city: string };
+  departureTime: string;
+  arrivalTime: string;
+  gate: string;
+  terminal: string;
+  status: FlightStatus;
+  statusMessage?: string;
+}
+
+// ============== AIRPORT OPERATIONAL ==============
+export interface SecurityCheckpoint {
+  id: string;
+  name: string;
+  terminal: string;
+  waitTimeMinutes: number;
+  status: "open" | "closed" | "busy";
+}
+
+export interface GateInfo {
+  id: string;
+  gate: string;
+  terminal: string;
+  x: number;
+  y: number;
+}
+
+// ============== DINING ==============
+export interface Restaurant {
+  id: string;
+  name: string;
+  cuisine: string;
+  description: string;
+  image: string;
+  rating: number;
+  reviewCount: number;
+  priceLevel: 1 | 2 | 3 | 4;
+  waitTimeMinutes: number;
+  distance: string;
+  terminal: string;
+  gate: string;
+  hours: string;
+  isOpen: boolean;
+  tags: string[];
+  isLocal: boolean;
+  chefStory?: string;
+  menu: MenuItem[];
+}
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  image?: string;
+  dietary: string[];
+  isPopular?: boolean;
+}
+
+// ============== RETAIL ==============
+export interface Store {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  image: string;
+  terminal: string;
+  gate: string;
+  hours: string;
+  isOpen: boolean;
+  priceLevel: 1 | 2 | 3 | 4;
+  tags: string[];
+  isLocal: boolean;
+  hasSpecialOffer: boolean;
+  specialOfferText?: string;
+  artisanStory?: string;
+}
+
+// ============== WELLNESS ==============
+export interface WellnessService {
+  id: string;
+  name: string;
+  category: "spa" | "meditation" | "fitness" | "sleep" | "shower" | "grooming";
+  description: string;
+  image: string;
+  terminal: string;
+  duration: number;
+  price: number;
+  rating: number;
+  reviewCount: number;
+  availableSlots: string[];
+  tags: string[];
+}
+
+// ============== ENTERTAINMENT ==============
+export interface Entertainment {
+  id: string;
+  name: string;
+  category: "art" | "culture" | "gaming" | "cinema" | "photography" | "reading";
+  description: string;
+  image: string;
+  terminal: string;
+  isFree: boolean;
+  currentVisitors: number;
+  isPhotoSpot: boolean;
+  tags: string[];
+}
+
+// ============== JOURNEY PLANNER ==============
+export interface ItineraryItem {
+  id: string;
+  time: string;
+  endTime: string;
+  title: string;
+  description: string;
+  type: "dining" | "retail" | "wellness" | "entertainment" | "transit" | "flight";
+  location?: string;
+  icon: string;
+}
+
+export interface JourneyTemplate {
+  id: string;
+  name: string;
+  description: string;
+  persona: PersonaType;
+  duration: string;
+  items: ItineraryItem[];
+  tags: string[];
+}
+
+// ============== NOTIFICATIONS ==============
+export interface AppNotification {
+  id: string;
+  type: "gate-change" | "boarding" | "delay" | "offer" | "booking" | "general";
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+  urgent: boolean;
+}
+
+// ============== BOOKING ==============
+export interface Booking {
+  id: string;
+  type: "dining" | "wellness" | "retail";
+  itemName: string;
+  time: string;
+  status: "confirmed" | "pending" | "completed" | "cancelled";
+  location: string;
+}
+
+// ============== MAP ==============
+export interface MapPoint {
+  id: string;
+  name: string;
+  type: "gate" | "restaurant" | "store" | "wellness" | "restroom" | "security" | "lounge" | "entertainment" | "charging" | "atm" | "info";
+  x: number;
+  y: number;
+  terminal: string;
+  floor: number;
+}
+
+// ============== VALIDATION ==============
+export const onboardingSchema = z.object({
+  persona: z.enum(["experientialist", "logistics", "anxious", "parent", "luxury"]),
+  interests: z.array(z.string()).min(1),
+  dietaryRestrictions: z.array(z.string()).optional(),
+  mobilityNeeds: z.array(z.string()).optional(),
+});
+
+export const flightInputSchema = z.object({
+  flightNumber: z.string().min(2).max(10),
+});
+
+export const bookingSchema = z.object({
+  serviceId: z.string(),
+  time: z.string(),
+  type: z.enum(["dining", "wellness", "retail"]),
+});

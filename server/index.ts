@@ -36,9 +36,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Ensure database connection is working
-import './db';
-
 (async () => {
   // Initialize routes
   const server = await registerRoutes(app);
