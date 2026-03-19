@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Playover by DTCC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f8f9fb;
+    color: #1a1a2e;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* Animations */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  .fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+  .fade-up-1 { animation-delay: 0.1s; }
+  .fade-up-2 { animation-delay: 0.2s; }
+  .fade-up-3 { animation-delay: 0.3s; }
+  .fade-up-4 { animation-delay: 0.4s; }
+  .fade-up-5 { animation-delay: 0.5s; }
+
+  /* Header */
+  .header {
+    padding: 56px 20px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .greeting { font-size: 13px; color: #8892a4; font-weight: 500; }
+  .title { font-size: 22px; font-weight: 800; color: #1a1a2e; margin-top: 2px; }
+  .bell-btn {
+    width: 42px; height: 42px; border-radius: 50%; background: rgba(46,117,182,0.08);
+    display: flex; align-items: center; justify-content: center; position: relative; border: none; cursor: pointer;
+  }
+  .bell-btn svg { color: #2E75B6; }
+  .badge {
+    position: absolute; top: -2px; right: -2px; width: 18px; height: 18px;
+    background: #ef4444; color: white; font-size: 10px; font-weight: 700;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #f8f9fb;
+  }
+
+  /* Brand */
+  .brand-bar {
+    padding: 0 20px 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #2E75B6, #1a365d);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-logo svg { width: 16px; height: 16px; color: white; }
+  .brand-name {
+    font-size: 13px; font-weight: 700; color: #2E75B6; letter-spacing: 0.5px;
+  }
+  .brand-sub { font-size: 10px; color: #8892a4; font-weight: 500; margin-left: 4px; }
+
+  /* Flight Card */
+  .flight-card {
+    margin: 8px 20px 12px;
+    background: linear-gradient(135deg, #1a365d 0%, #2E75B6 100%);
+    border-radius: 24px; padding: 22px; color: white;
+    box-shadow: 0 12px 32px rgba(26,54,93,0.25);
+    position: relative; overflow: hidden;
+  }
+  .flight-card::before {
+    content: ''; position: absolute; top: -40%; right: -20%; width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .flight-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .flight-info { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; opacity: 0.9; }
+  .status-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600;
+    background: rgba(74,222,128,0.15); color: #86efac; display: flex; align-items: center; gap: 5px;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+  .route { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .route-code { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+  .route-city { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .route-line { flex: 1; display: flex; align-items: center; gap: 4px; padding: 0 16px; }
+  .route-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .route-dash { flex: 1; border-top: 1.5px dashed rgba(255,255,255,0.25); }
+  .plane-icon { color: rgba(255,255,255,0.7); animation: float 3s ease-in-out infinite; }
+
+  .flight-details { display: flex; justify-content: space-between; font-size: 13px; }
+  .detail-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom: 2px; }
+  .detail-value { font-weight: 700; }
+
+  .flight-footer {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .time-left { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.7); }
+  .gate-btn {
+    background: rgba(255,255,255,0.12); border: none; color: rgba(255,255,255,0.9);
+    font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 20px;
+    display: flex; align-items: center; gap: 5px; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Security Cards */
+  .security-scroll {
+    display: flex; gap: 10px; padding: 0 20px 16px; overflow-x: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .security-scroll::-webkit-scrollbar { display: none; }
+  .security-card {
+    flex-shrink: 0; background: white; border-radius: 16px; padding: 14px;
+    min-width: 135px; border: 1px solid #eef1f6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .security-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .security-header svg { color: #8892a4; }
+  .security-name { font-size: 11px; color: #8892a4; font-weight: 500; }
+  .security-time { display: flex; align-items: center; gap: 6px; }
+  .security-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .security-dot.green { background: #22c55e; }
+  .security-dot.amber { background: #f59e0b; }
+  .security-dot.red { background: #ef4444; }
+  .security-val { font-size: 18px; font-weight: 800; color: #1a1a2e; }
+
+  /* Section Title */
+  .section-title {
+    font-size: 17px; font-weight: 800; color: #1a1a2e;
+    padding: 0 20px; margin-bottom: 12px;
+  }
+
+  /* Quick Actions */
+  .actions-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; margin-bottom: 24px;
+  }
+  .action-card {
+    background: white; border-radius: 18px; padding: 18px; border: 1px solid #eef1f6;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .action-card:active { transform: scale(0.97); }
+  .action-icon {
+    width: 42px; height: 42px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .action-icon.blue { background: #eff6ff; color: #2563eb; }
+  .action-icon.purple { background: #faf5ff; color: #9333ea; }
+  .action-icon.orange { background: #fff7ed; color: #ea580c; }
+  .action-icon.green { background: #f0fdf4; color: #16a34a; }
+  .action-label { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+  .action-desc { font-size: 11px; color: #8892a4; margin-top: 3px; }
+
+  /* Recommendation Card */
+  .reco-card {
+    margin: 0 20px 20px; padding: 18px;
+    background: linear-gradient(135deg, #fffbeb, #fff7ed);
+    border: 1px solid #fde68a; border-radius: 20px;
+  }
+  .reco-inner { display: flex; gap: 12px; }
+  .reco-icon {
+    width: 36px; height: 36px; border-radius: 12px; background: #fef3c7;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #d97706;
+  }
+  .reco-title { font-size: 13px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .reco-text { font-size: 12px; color: #6b7280; line-height: 1.6; }
+  .reco-link {
+    font-size: 12px; font-weight: 700; color: #2E75B6; margin-top: 8px;
+    display: flex; align-items: center; gap: 4px; border: none; background: none; cursor: pointer;
+  }
+
+  /* Explore Preview */
+  .explore-section { padding: 0 20px 24px; }
+  .explore-scroll {
+    display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .explore-scroll::-webkit-scrollbar { display: none; }
+  .explore-card {
+    flex-shrink: 0; width: 200px; background: white; border-radius: 18px;
+    border: 1px solid #eef1f6; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .explore-img {
+    height: 100px; display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .explore-img.food { background: linear-gradient(135deg, #fef3c7, #fed7aa); }
+  .explore-img.lounge { background: linear-gradient(135deg, #dbeafe, #e0e7ff); }
+  .explore-img.spa { background: linear-gradient(135deg, #dcfce7, #d1fae5); }
+  .explore-img.shop { background: linear-gradient(135deg, #fce7f3, #fae8ff); }
+  .explore-body { padding: 14px; }
+  .explore-name { font-size: 13px; font-weight: 700; color: #1a1a2e; }
+  .explore-cuisine { font-size: 11px; color: #8892a4; margin-top: 2px; }
+  .explore-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .explore-rating { font-size: 11px; font-weight: 600; color: #1a1a2e; display: flex; align-items: center; gap: 3px; }
+  .explore-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    background: #f0fdf4; color: #16a34a; font-weight: 600;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid #eef1f6;
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 8px 0 max(env(safe-area-inset-bottom), 12px);
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600; color: #8892a4; border: none; background: none; cursor: pointer;
+    padding: 4px 12px;
+  }
+  .nav-item.active { color: #2E75B6; }
+  .nav-item svg { width: 22px; height: 22px; }
+
+  /* Spacer for bottom nav */
+  .nav-spacer { height: 90px; }
+
+  /* SVG icons inline */
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header fade-up">
+  <div>
+    <div class="greeting">Welcome back</div>
+    <div class="title">Hey there!</div>
+  </div>
+  <button class="bell-btn">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="badge">2</span>
+  </button>
+</div>
+
+<!-- Brand Bar -->
+<div class="brand-bar fade-up">
+  <div class="brand-logo">
+    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1l5.6 3.3-3 3.1-2.3-.8c-.4-.1-.8 0-1 .3l-.2.3c-.2.3-.1.7.1 1l2.6 2.6c.3.2.7.3 1 .1l.3-.2c.3-.2.4-.6.3-1l-.8-2.3 3.1-3 3.3 5.6c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.6.5-1.1z" fill="white" stroke="none"/></svg>
+  </div>
+  <span class="brand-name">PLAYOVER</span>
+  <span class="brand-sub">by DTCC</span>
+</div>
+
+<!-- Flight Card -->
+<div class="flight-card fade-up fade-up-1">
+  <div class="flight-top">
+    <div class="flight-info">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1l5.6 3.3-3 3.1-2.3-.8c-.4-.1-.8 0-1 .3l-.2.3c-.2.3-.1.7.1 1l2.6 2.6c.3.2.7.3 1 .1l.3-.2c.3-.2.4-.6.3-1l-.8-2.3 3.1-3 3.3 5.6c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.6.5-1.1z" fill="white" stroke="none"/></svg>
+      <span>SQ321 &middot; Singapore Airlines</span>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      On Time
+    </div>
+  </div>
+
+  <div class="route">
+    <div>
+      <div class="route-code">SIN</div>
+      <div class="route-city">Singapore</div>
+    </div>
+    <div class="route-line">
+      <span class="route-dot"></span>
+      <span class="route-dash"></span>
+      <svg class="plane-icon" width="16" height="16" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1l5.6 3.3-3 3.1-2.3-.8c-.4-.1-.8 0-1 .3l-.2.3c-.2.3-.1.7.1 1l2.6 2.6c.3.2.7.3 1 .1l.3-.2c.3-.2.4-.6.3-1l-.8-2.3 3.1-3 3.3 5.6c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.6.5-1.1z" fill="rgba(255,255,255,0.8)" stroke="none"/></svg>
+      <span class="route-dash"></span>
+      <span class="route-dot"></span>
+    </div>
+    <div style="text-align:right">
+      <div class="route-code">DXB</div>
+      <div class="route-city">Dubai</div>
+    </div>
+  </div>
+
+  <div class="flight-details">
+    <div>
+      <div class="detail-label">Departure</div>
+      <div class="detail-value">3:00 PM</div>
+    </div>
+    <div style="text-align:center">
+      <div class="detail-label">Gate</div>
+      <div class="detail-value">B47</div>
+    </div>
+    <div style="text-align:right">
+      <div class="detail-label">Terminal</div>
+      <div class="detail-value">T3</div>
+    </div>
+  </div>
+
+  <div class="flight-footer">
+    <div class="time-left">
+      <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>2h 31m until departure</span>
+    </div>
+    <button class="gate-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      Find Gate
+    </button>
+  </div>
+</div>
+
+<!-- Security Wait Times -->
+<div class="security-scroll fade-up fade-up-2">
+  <div class="security-card">
+    <div class="security-header">
+      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="security-name">Security A</span>
+    </div>
+    <div class="security-time">
+      <span class="security-dot green"></span>
+      <span class="security-val">8 min</span>
+    </div>
+  </div>
+  <div class="security-card">
+    <div class="security-header">
+      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="security-name">Security B</span>
+    </div>
+    <div class="security-time">
+      <span class="security-dot amber"></span>
+      <span class="security-val">15 min</span>
+    </div>
+  </div>
+  <div class="security-card">
+    <div class="security-header">
+      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="security-name">Security C</span>
+    </div>
+    <div class="security-time">
+      <span class="security-dot green"></span>
+      <span class="security-val">5 min</span>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<h2 class="section-title fade-up fade-up-3">Quick Actions</h2>
+<div class="actions-grid fade-up fade-up-3">
+  <div class="action-card">
+    <div class="action-icon blue">
+      <svg width="22" height="22" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+    </div>
+    <div class="action-label">Find Gate</div>
+    <div class="action-desc">Get walking directions</div>
+  </div>
+  <div class="action-card">
+    <div class="action-icon purple">
+      <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    </div>
+    <div class="action-label">Explore Terminal</div>
+    <div class="action-desc">Discover what's nearby</div>
+  </div>
+  <div class="action-card">
+    <div class="action-icon orange">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    </div>
+    <div class="action-label">Get Food</div>
+    <div class="action-desc">Restaurants & cafes</div>
+  </div>
+  <div class="action-card">
+    <div class="action-icon green">
+      <svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+    </div>
+    <div class="action-label">My Itinerary</div>
+    <div class="action-desc">Your personalized plan</div>
+  </div>
+</div>
+
+<!-- Explore Nearby -->
+<h2 class="section-title fade-up fade-up-4">Explore Nearby</h2>
+<div class="explore-section fade-up fade-up-4">
+  <div class="explore-scroll">
+    <div class="explore-card">
+      <div class="explore-img food">&#127858;</div>
+      <div class="explore-body">
+        <div class="explore-name">Changi Hawker Street</div>
+        <div class="explore-cuisine">Singaporean &middot; 3 min walk</div>
+        <div class="explore-meta">
+          <div class="explore-rating">&#9733; 4.8</div>
+          <div class="explore-tag">Local</div>
+        </div>
+      </div>
+    </div>
+    <div class="explore-card">
+      <div class="explore-img lounge">&#127860;</div>
+      <div class="explore-body">
+        <div class="explore-name">The Orchid Lounge</div>
+        <div class="explore-cuisine">Fine Dining &middot; 5 min walk</div>
+        <div class="explore-meta">
+          <div class="explore-rating">&#9733; 4.6</div>
+          <div class="explore-tag">Luxury</div>
+        </div>
+      </div>
+    </div>
+    <div class="explore-card">
+      <div class="explore-img spa">&#128518;</div>
+      <div class="explore-body">
+        <div class="explore-name">Be Relax Spa</div>
+        <div class="explore-cuisine">Wellness &middot; Terminal 3</div>
+        <div class="explore-meta">
+          <div class="explore-rating">&#9733; 4.7</div>
+          <div class="explore-tag">Spa</div>
+        </div>
+      </div>
+    </div>
+    <div class="explore-card">
+      <div class="explore-img shop">&#128717;</div>
+      <div class="explore-body">
+        <div class="explore-name">DFS Duty Free</div>
+        <div class="explore-cuisine">Shopping &middot; Near Gate B40</div>
+        <div class="explore-meta">
+          <div class="explore-rating">&#9733; 4.5</div>
+          <div class="explore-tag">20% off</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recommendation -->
+<div class="reco-card fade-up fade-up-5">
+  <div class="reco-inner">
+    <div class="reco-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" fill="#d97706" stroke="none"/></svg>
+    </div>
+    <div>
+      <div class="reco-title">Recommended for you</div>
+      <div class="reco-text">
+        You have 2h 31m before departure. Try the award-winning Hainanese Chicken Rice at Changi Hawker Street — just 3 min from your gate!
+      </div>
+      <button class="reco-link">
+        Explore Dining
+        <svg width="14" height="14" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="nav-spacer"></div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+    <span>Map</span>
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span>Explore</span>
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Plan</span>
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Account</span>
+  </button>
+</nav>
+
+</body>
+</html>
